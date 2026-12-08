@@ -9,7 +9,9 @@ Usage:
     pip install -r requirements-chronos.txt
     python scripts/run_chronos.py [--data-dir data] [--out results] [--model amazon/chronos-bolt-mini]
 
-Writes results/m5_chronos_holdout.csv (columns: date, M5). Runs on a laptop
+Writes results/m5_chronos_holdout.csv (columns: date, M5). With --all it
+forecasts every origin that has 252 context values and writes
+results/m5_chronos_all.csv, used for the development-period case studies. Runs on a laptop
 CPU in a few minutes; the first run downloads the model weights (~85 MB).
 """
 from __future__ import annotations
@@ -30,16 +32,22 @@ from volregime.features import HORIZON, build_dataset, chronological_split, trai
 CONTEXT = 252
 
 
-def main(data_dir: str, out: str, model_id: str, batch_size: int) -> None:
+def main(data_dir: str, out: str, model_id: str, batch_size: int, all_origins: bool = False) -> None:
     import torch
     from chronos import BaseChronosPipeline
 
     closes = load_closes(data_dir)
-    holdout = chronological_split(build_dataset(closes)).holdout
+    ds = build_dataset(closes)
+    holdout = chronological_split(ds).holdout
     # the full trailing five-day volatility series (including dates before the
     # 60-return lookback) so every origin has a 252-value history
     vol5 = trailing_vol(log_returns(closes)["ndx"], 5).dropna()
 
+    if all_origins:
+        # every origin with a full 252-value context (development origins are
+        # used only for the case studies; M5 has no fitted parameters)
+        first_ok = vol5.index[CONTEXT - 1]
+        holdout = ds.loc[first_ok:]
     contexts = []
     for t in holdout.index:
         hist = vol5.loc[:t].to_numpy()[-CONTEXT:]
@@ -57,8 +65,9 @@ def main(data_dir: str, out: str, model_id: str, batch_size: int) -> None:
     print(f"{len(m5)} forecasts in {time.time() - t0:.1f}s; mean {m5.mean():.2f}")
 
     Path(out).mkdir(parents=True, exist_ok=True)
-    m5.rename_axis("date").to_frame().to_csv(Path(out) / "m5_chronos_holdout.csv")
-    print(f"Wrote {Path(out) / 'm5_chronos_holdout.csv'}")
+    name = "m5_chronos_all.csv" if all_origins else "m5_chronos_holdout.csv"
+    m5.rename_axis("date").to_frame().to_csv(Path(out) / name)
+    print(f"Wrote {Path(out) / name}")
 
 
 if __name__ == "__main__":
@@ -67,5 +76,8 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="results")
     ap.add_argument("--model", default="amazon/chronos-bolt-mini")
     ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--all", action="store_true",
+                    help="forecast every origin with 252 context values (for scripts/case_studies.py); "
+                         "writes results/m5_chronos_all.csv")
     a = ap.parse_args()
-    main(a.data_dir, a.out, a.model, a.batch_size)
+    main(a.data_dir, a.out, a.model, a.batch_size, a.all)

@@ -21,7 +21,7 @@ The report is in [`report/main.pdf`](report/main.pdf) (IEEE conference format).
 | Validation | five expanding-window folds with a five-session gap (`TimeSeriesSplit(gap=5)`); every fold and the holdout boundary are checked so the last training label ends before the first test origin |
 | States | K=2 K-means on standardized S&P 500 trailing 5/20-day volatility, 20-day return and 20-day drawdown, fitted on training origins only and ordered by mean 20-day volatility |
 | Primary metrics | MAE and QLIKE (co-primary) on the 97 holdout origins with disjoint targets (every fifth origin), Diebold-Mariano tests with the Harvey-Leybourne-Newbold correction |
-| Secondary | RMSE, all 484 daily origins (DM with lag 4), errors by state, other sampling offsets, a three-state run, high-volatility episodes |
+| Secondary | RMSE, all 484 daily origins (DM with lag 4), errors by state, other sampling offsets, a three-state run, high-volatility episodes, stress-period case studies (2020, 2022, April 2025) |
 
 | Model | Inputs |
 |---|---|
@@ -49,6 +49,8 @@ scripts/
   run_experiments.py   the full study; writes csv/json files to results/
   run_chronos.py   M5 forecasts with amazon/chronos-bolt-mini (Hugging Face)
   make_figures.py  figures in results/figures/
+  make_tables.py   LaTeX tables in report/generated/
+  case_studies.py  stress-period case studies (2020, 2022 out-of-fold; April 2025 holdout)
 tests/             pytest checks on synthetic data (alignment, target, leakage)
 results/           outputs of the run reported in the paper
 report/            LaTeX source (IEEEtran) and PDF
@@ -66,6 +68,9 @@ pip install -r requirements-chronos.txt  # torch + chronos-forecasting
 python scripts/run_chronos.py            # M5, ~1-3 min, downloads ~85 MB of weights
 python scripts/run_experiments.py        # M0-M4, tuning, tests (~2 min)
 python scripts/make_figures.py
+python scripts/make_tables.py
+python scripts/case_studies.py           # optional: run_chronos.py --all first to add M5 to 2020/2022
+cd report && pdflatex main.tex && pdflatex main.tex
 ```
 
 `run_experiments.py` merges `results/m5_chronos_holdout.csv` when it exists, so
