@@ -1,0 +1,60 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\graphicspath{{../results/figures/}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{\sc e}\kern-.125em\TeX}}
+
+\begin{document}
+
+\title{Does Market-State Information Improve\\ Nasdaq-100 Volatility Forecasts?\\
+A K-Means and Gradient-Boosting Study}
+
+\author{\IEEEauthorblockN{Huize Wang}
+\IEEEauthorblockA{\textit{DATASCI 507: Data Science Analytics using Python} \\
+\textit{University of Michigan}\\
+Ann Arbor, MI, USA}
+}
+
+\maketitle
+
+\begin{abstract}
+%%ABSTRACT%%
+\end{abstract}
+
+\begin{IEEEkeywords}
+realized volatility, market regimes, K-means, gradient boosting, Chronos-Bolt, QLIKE, Diebold--Mariano test
+\end{IEEEkeywords}
+
+%%BODY%%
+
+\begin{thebibliography}{00}
+\bibitem{andersen2003} T. G. Andersen, T. Bollerslev, F. X. Diebold, and P. Labys, ``Modeling and forecasting realized volatility,'' \textit{Econometrica}, vol. 71, no. 2, pp. 579--625, Mar. 2003, doi: 10.1111/1468-0262.00418.
+\bibitem{corsi2009} F. Corsi, ``A simple approximate long-memory model of realized volatility,'' \textit{J. Financial Econometrics}, vol. 7, no. 2, pp. 174--196, 2009, doi: 10.1093/jjfinec/nbp001.
+\bibitem{hamilton1989} J. D. Hamilton, ``A new approach to the economic analysis of nonstationary time series and the business cycle,'' \textit{Econometrica}, vol. 57, no. 2, pp. 357--384, Mar. 1989, doi: 10.2307/1912559.
+\bibitem{ding2025} Y. Ding, D. Kambouroudis, and D. G. McMillan, ``Forecasting realised volatility using regime-switching models,'' \textit{Int. Rev. Economics \& Finance}, vol. 101, Art. no. 104171, 2025, doi: 10.1016/j.iref.2025.104171.
+\bibitem{kilic2025} R. K{\i}l{\i}\c{c}, ``Linear and nonlinear econometric models against machine learning models: Realized volatility prediction,'' Finance and Economics Discussion Series 2025-061, Board of Governors of the Federal Reserve System, Washington, DC, USA, 2025, doi: 10.17016/FEDS.2025.061.
+\bibitem{macqueen1967} J. MacQueen, ``Some methods for classification and analysis of multivariate observations,'' in \textit{Proc. 5th Berkeley Symp. Mathematical Statistics and Probability}, vol. 1, 1967, pp. 281--297.
+\bibitem{horvath2024} B. Horvath, Z. Issa, and A. Muguruza, ``Clustering market regimes using the Wasserstein distance,'' \textit{J. Computational Finance}, vol. 28, no. 1, pp. 1--39, 2024, doi: 10.21314/JCF.2024.005.
+\bibitem{friedman2001} J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Ann. Statist.}, vol. 29, no. 5, pp. 1189--1232, 2001, doi: 10.1214/aos/1013203451.
+\bibitem{christensen2023} K. Christensen, M. Siggaard, and B. Veliyev, ``A machine learning approach to volatility forecasting,'' \textit{J. Financial Econometrics}, vol. 21, no. 5, pp. 1680--1727, 2023, doi: 10.1093/jjfinec/nbac020.
+\bibitem{branco2024} R. R. Branco, A. Rubesam, and M. Zevallos, ``Forecasting realized volatility: Does anything beat linear models?'' \textit{J. Empirical Finance}, vol. 78, Art. no. 101524, 2024, doi: 10.1016/j.jempfin.2024.101524.
+\bibitem{ansari2024} A. F. Ansari \textit{et al.}, ``Chronos: Learning the language of time series,'' \textit{Trans. Machine Learning Research}, 2024. [Online]. Available: https://arxiv.org/abs/2403.07815
+\bibitem{goel2025} A. Goel, P. Pasricha, M. Magris, and J. Kanniainen, ``Foundation time-series AI model for realized volatility forecasting,'' arXiv:2505.11163, May 2025.
+\bibitem{brini2026} A. Brini, ``Forecasting realized volatility with time series foundation models: A comparison with econometric benchmarks,'' arXiv:2607.05291, Jul. 2026.
+\bibitem{bergmeir2018} C. Bergmeir, R. J. Hyndman, and B. Koo, ``A note on the validity of cross-validation for evaluating autoregressive time series prediction,'' \textit{Comput. Statist. Data Anal.}, vol. 120, pp. 70--83, 2018, doi: 10.1016/j.csda.2017.11.003.
+\bibitem{patton2011} A. J. Patton, ``Volatility forecast comparison using imperfect volatility proxies,'' \textit{J. Econometrics}, vol. 160, no. 1, pp. 246--256, Jan. 2011, doi: 10.1016/j.jeconom.2010.03.034.
+\bibitem{diebold1995} F. X. Diebold and R. S. Mariano, ``Comparing predictive accuracy,'' \textit{J. Business \& Economic Statistics}, vol. 13, no. 3, pp. 253--263, Jul. 1995, doi: 10.1080/07350015.1995.10524599.
+\bibitem{hln1997} D. Harvey, S. Leybourne, and P. Newbold, ``Testing the equality of prediction mean squared errors,'' \textit{Int. J. Forecasting}, vol. 13, no. 2, pp. 281--291, 1997.
+\bibitem{pedregosa2011} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{fredndx} Nasdaq, Inc., ``NASDAQ-100 [NASDAQ100],'' FRED, Federal Reserve Bank of St. Louis. [Online]. Available: https://fred.stlouisfed.org/series/NASDAQ100
+\bibitem{fredspx} S\&P Dow Jones Indices LLC, ``S\&P 500 [SP500],'' FRED, Federal Reserve Bank of St. Louis. [Online]. Available: https://fred.stlouisfed.org/series/SP500
+\bibitem{hfbolt} Amazon, ``amazon/chronos-bolt-mini,'' Hugging Face. [Online]. Available: https://huggingface.co/amazon/chronos-bolt-mini
+\end{thebibliography}
+
+\end{document}
