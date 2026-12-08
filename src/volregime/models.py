@@ -40,7 +40,12 @@ def feature_list(model: str) -> list[str]:
         "M2": NDX_FEATURES,
         "M3": NDX_FEATURES + SPX_FEATURES,
         "M4": NDX_FEATURES + SPX_FEATURES,
+        "M2S": NDX_FEATURES,  # supplementary: Nasdaq-100 features + state only
     }[model]
+
+
+def uses_state(model: str) -> bool:
+    return model in ("M4", "M2S")
 
 
 def fit_predict(
@@ -49,8 +54,13 @@ def fit_predict(
     test: pd.DataFrame,
     gbr_params: dict | None = None,
     n_states: int = 2,
-) -> pd.Series:
-    """Fit ``model`` on ``train`` and forecast every origin of ``test``."""
+    return_model: bool = False,
+):
+    """Fit ``model`` on ``train`` and forecast every origin of ``test``.
+
+    With ``return_model=True`` also returns the fitted estimator and the
+    names of its input columns.
+    """
     if model == "M0":
         pred = test["ndx_vol20"].to_numpy()
         return pd.Series(np.maximum(pred, MIN_FORECAST), index=test.index, name=model)
@@ -58,7 +68,7 @@ def fit_predict(
     check_no_leakage(train, test)
     cols = feature_list(model)
     Xtr, Xte = train[cols], test[cols]
-    if model == "M4":
+    if uses_state(model):
         ms = MarketState(n_states=n_states).fit(train)
         Xtr = pd.concat([Xtr, ms.indicators(train)], axis=1)
         Xte = pd.concat([Xte, ms.indicators(test)], axis=1)
@@ -68,8 +78,10 @@ def fit_predict(
     else:
         est = GradientBoostingRegressor(**FIXED_GBR, **(gbr_params or {}))
     est.fit(Xtr.to_numpy(), train["target"].to_numpy())
-    pred = est.predict(Xte.to_numpy())
-    return pd.Series(np.maximum(pred, MIN_FORECAST), index=test.index, name=model)
+    pred = pd.Series(np.maximum(est.predict(Xte.to_numpy()), MIN_FORECAST), index=test.index, name=model)
+    if return_model:
+        return pred, est, list(Xtr.columns)
+    return pred
 
 
 def cv_folds(dev: pd.DataFrame, n_splits: int = 5, gap: int = HORIZON):

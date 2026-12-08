@@ -33,7 +33,7 @@ NAMES = {"M0": "M0 Persistence", "M1": "M1 Linear", "M2": "M2 GB (NDX)", "M3": "
 COL1, COL2 = 3.45, 7.0  # IEEE single / double column widths (inches)
 
 plt.rcParams.update({
-    "font.family": "serif", "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
+    "font.family": "serif", "font.serif": ["Times New Roman", "Liberation Serif", "Nimbus Roman", "DejaVu Serif"],
     "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "legend.fontsize": 7,
     "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.edgecolor": INK2, "axes.labelcolor": INK,
     "xtick.color": INK2, "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
@@ -111,16 +111,16 @@ def fig_metrics(met: pd.DataFrame, out: Path):
 
 
 def fig_cumdiff(fc: pd.DataFrame, in_ep: pd.Series, out: Path, models):
-    """Cumulative loss difference vs. M3 over the daily holdout (positive = better than M3)."""
+    """Cumulative loss reduction relative to persistence (M0) over the daily holdout."""
     fig, axes = plt.subplots(2, 1, figsize=(COL1, 2.9), sharex=True)
     for ax, (lname, loss) in zip(axes, [("MAE", abs_error), ("QLIKE", qlike)]):
         shade_spans(ax, in_ep, INK2, 0.15, "High-volatility episode" if lname == "MAE" else None)
-        base = loss(fc["target"], fc["M3"])
+        base = loss(fc["target"], fc["M0"])
         for m in models:
             d = np.cumsum(base - loss(fc["target"], fc[m]))
-            ax.plot(fc.index, d, color=COLORS[m], lw=1.1, label=NAMES[m])
+            ax.plot(fc.index, d, color=COLORS[m], lw=1.1, label=NAMES[m] + (" (= M3)" if m == "M4" else ""))
         ax.axhline(0, color=INK2, lw=0.6)
-        ax.set_ylabel(f"Cum. {lname} gain\nover M3")
+        ax.set_ylabel(f"Cum. {lname} gain\nover M0")
     axes[0].legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=6.3, columnspacing=0.8)
     fig.autofmt_xdate()
     fig.tight_layout(h_pad=0.3)
@@ -143,7 +143,7 @@ def main(data_dir: str, results: str):
     fig_states(sp.dev, out)
     fig_timeseries(fc, ep, out, [m for m in ["M0", "M4", "M5"] if m in models])
     fig_metrics(met, out)
-    fig_cumdiff(fc, in_ep, out, [m for m in ["M4", "M5"] if m in models])
+    fig_cumdiff(fc, in_ep, out, [m for m in ["M1", "M4", "M5"] if m in models])
     print(f"Figures written to {out}/")
 
 

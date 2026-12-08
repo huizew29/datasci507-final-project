@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Holdout errors. MAE and RMSE in percentage points of annualized volatility. Disjoint: every fifth origin ($n=97$); daily: all origins ($n=484$). Lowest value in bold.}
+\label{tab:metrics}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc|cc}
+\hline
+ & \multicolumn{3}{c|}{Disjoint origins} & \multicolumn{2}{c}{Daily origins}\\
+Model & MAE & RMSE & QLIKE & MAE & QLIKE\\
+\hline
+M0 Persistence & 8.02 & 11.93 & 0.552 & 7.93 & 0.570\\
+M1 Linear & 6.66 & 9.23 & 0.428 & 6.70 & 0.472\\
+M2 GB, NDX & 6.58 & 9.07 & \textbf{0.406} & 6.70 & \textbf{0.446}\\
+M3 GB, NDX+SPX & \textbf{6.50} & \textbf{8.99} & 0.418 & \textbf{6.61} & 0.454\\
+M4 GB, +state & \textbf{6.50} & \textbf{8.99} & 0.418 & \textbf{6.61} & 0.454\\
+\hline
+\end{tabular}
+\end{table}

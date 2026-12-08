@@ -48,10 +48,13 @@ def dm_test(loss_a, loss_b, h: int = 1) -> dict:
     variance uses autocovariances up to lag h-1 (rectangular kernel, falling
     back to Bartlett weights if the estimate is not positive), and the
     statistic gets the Harvey-Leybourne-Newbold small-sample correction with
-    a t(n-1) reference distribution.
+    a t(n-1) reference distribution. If the two loss series agree to within
+    floating-point noise the statistic is undefined and NaN is returned.
     """
     d = np.asarray(loss_a, dtype=float) - np.asarray(loss_b, dtype=float)
     n = d.size
+    if np.all(np.abs(d) < 1e-9):  # identical forecasts: the test is undefined
+        return {"mean_diff": 0.0, "dm_stat": np.nan, "p_value": np.nan, "n": n}
     dbar = d.mean()
     dc = d - dbar
     gamma = [dc @ dc / n] + [dc[k:] @ dc[:-k] / n for k in range(1, h)]

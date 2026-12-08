@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Diebold--Mariano tests. $\bar d$ is the mean loss of the first model minus that of the second (positive favors the second); $p$ is two-sided with the Harvey--Leybourne--Newbold correction. Daily-origin tests use autocovariances up to lag 4.}
+\label{tab:dm}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lcc|cc|cc}
+\hline
+ & \multicolumn{2}{c|}{MAE, disjoint} & \multicolumn{2}{c|}{QLIKE, disjoint} & \multicolumn{2}{c}{$p$, daily}\\
+Comparison & $\bar d$ & $p$ & $\bar d$ & $p$ & MAE & QLIKE\\
+\hline
+M3 vs.\ M4 & +0.000 & -- & +0.000 & -- & -- & --\\
+M2 vs.\ M3 & +0.080 & 0.539 & $-$0.012 & 0.238 & 0.441 & 0.455\\
+M1 vs.\ M3 & +0.159 & 0.619 & +0.010 & 0.832 & 0.690 & 0.554\\
+M0 vs.\ M1 & +1.359 & 0.012 & +0.125 & 0.031 & 0.037 & 0.071\\
+M0 vs.\ M3 & +1.518 & 0.012 & +0.135 & 0.136 & 0.029 & 0.113\\
+M0 vs.\ M4 & +1.518 & 0.012 & +0.135 & 0.136 & 0.029 & 0.113\\
+\hline
+\end{tabular}
+\end{table}

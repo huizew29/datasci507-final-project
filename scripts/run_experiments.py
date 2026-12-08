@@ -157,6 +157,40 @@ def main(data_dir: str, out: str) -> None:
     print("\nSensitivity (M3 vs M4):\n", sens.round(4))
     fc_k3.to_csv(out / "forecasts_holdout_with_k3.csv")
 
+    # ------------------------- why does M4 match M3? (diagnostics)
+    diag = {}
+    _, est4, cols4 = fit_predict("M4", sp.dev, H, best, return_model=True)
+    imp = pd.Series(est4.feature_importances_, index=cols4)
+    state_col = cols4.index("state_1")
+    n_split = sum(int((t[0].tree_.feature == state_col).sum()) for t in est4.estimators_)
+    n_nodes = sum(int((t[0].tree_.feature >= 0).sum()) for t in est4.estimators_)
+    diag["M4_state_importance"] = float(imp["state_1"])
+    diag["M4_state_splits"] = n_split
+    diag["M4_total_splits"] = n_nodes
+    diag["M4_importance"] = imp.round(4).to_dict()
+    diag["M4_vs_M3_max_abs_diff"] = float((fc["M4"] - fc["M3"]).abs().max())
+    diag["M4_vs_M3_origins_differ"] = int(((fc["M4"] - fc["M3"]).abs() > 0.01).sum())
+    # state vs. the continuous S&P 500 features: rank correlation on the holdout
+    diag["corr_state_spx_vol20"] = float(np.corrcoef(state, H["spx_vol20"])[0, 1])
+    # supplementary: the state without the continuous S&P 500 features
+    fc_sup = pd.DataFrame({"M2": fc["M2"], "M2S": fit_predict("M2S", sp.dev, H, best)})
+    # supplementary: a more flexible booster where the label could matter more
+    flex = {"max_depth": 4, "learning_rate": 0.1, "n_estimators": 300}
+    fc_sup["M3_flex"] = fit_predict("M3", sp.dev, H, flex)
+    fc_sup["M4_flex"] = fit_predict("M4", sp.dev, H, flex)
+    sup_rows = []
+    for a, b in [("M2", "M2S"), ("M3_flex", "M4_flex")]:
+        for lname, loss in LOSSES.items():
+            r = dm_test(loss(y[e5], fc_sup.loc[e5, a]), loss(y[e5], fc_sup.loc[e5, b]), h=1)
+            sup_rows.append({"check": f"{a} vs {b}", "loss": lname, "M3": loss(y[e5], fc_sup.loc[e5, a]).mean(),
+                             "M4": loss(y[e5], fc_sup.loc[e5, b]).mean(), **r})
+    sens = pd.concat([sens, pd.DataFrame(sup_rows)], ignore_index=True)
+    sens.to_csv(out / "sensitivity.csv", index=False)
+    fc_sup.to_csv(out / "forecasts_supplementary.csv")
+    summary["diagnostics"] = diag
+    print("\nDiagnostics:", json.dumps(diag, indent=1))
+    print(pd.DataFrame(sup_rows).round(4))
+
     # ---------------------------------------- high-volatility episodes
     thr = float(sp.dev["target"].quantile(0.90))
     eps = find_episodes(y, thr)

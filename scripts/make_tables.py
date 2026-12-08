@@ -21,6 +21,8 @@ def signed(v: float, nd: int) -> str:
 
 
 def p_fmt(p: float) -> str:
+    if np.isnan(p):
+        return "--"
     return "$<$0.001" if p < 0.001 else f"{p:.3f}"
 
 
