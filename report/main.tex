@@ -219,7 +219,9 @@ pulls forecasts further toward the mean. The boosters thus under-predict the cra
 for persistence) even though their MAE is slightly lower. In 2022 the label never flagged stress: K-means fitted
 on data that include the 2020 extremes places none of the 2022 origins in the higher-volatility cluster, because
 with $K=2$ the high cluster is defined by the most extreme episode and a long, moderate sell-off looks
-``normal.'' In April 2025 the trained models react faster than persistence after the spike (MAE 13.9 vs.\
+``normal.'' Chronos-Bolt, which rescales each context window and is not bounded by a training range, follows the 2020
+crash much better, with a lag (MAE 19.6~pp, the lowest; QLIKE 1.18 vs.\ 2.60 for M3); in 2022 all models are
+close (MAE 8.0--8.3~pp). In April 2025 the trained models react faster than persistence after the spike (MAE 13.9 vs.\
 20.5~pp) and Chronos-Bolt sits between them (15.9~pp). The label therefore does not become more useful in
 stress; the binding limits are the boosters' inability to extrapolate and the instability of a two-cluster
 label across regimes.
@@ -248,7 +250,7 @@ it from the continuous inputs. Learned models in general lower MAE by about 19\%
 (8.02 to 6.50~pp, $p=0.012$), with gains concentrated in high-volatility states and in the weeks after the
 April 2025 spike, but their QLIKE gains are weaker and reverse inside spikes, which they under-predict. Case studies of the 2020 crash, the 2022 sell-off and April 2025 show that the label does not
 help under stress either: the boosters cannot forecast above their training range, and the two-cluster label
-missed the 2022 sell-off entirely. The zero-shot Chronos-Bolt benchmark, the project's Hugging Face
+missed the 2022 sell-off entirely, whereas the zero-shot Chronos-Bolt handled the 2020 crash best. The zero-shot Chronos-Bolt benchmark, the project's Hugging Face
 component, improves on persistence only modestly in MAE (7.37 vs.\ 8.02~pp, not significant) and is
 significantly worse than the trained booster on QLIKE, so index-specific training still matters at this horizon.
 
