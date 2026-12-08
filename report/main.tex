@@ -34,7 +34,8 @@ Diebold--Mariano tests. The state label changes nothing: the tuned model never s
 forecasts are identical to the model without it, and a more flexible model that uses it is slightly worse
 (MAE $+0.12$ percentage points (pp), $p=0.054$). Learned models lower MAE relative to persistence by 19\% (8.02 to
 6.50~pp, $p=0.012$), mainly in high-volatility states, but their QLIKE gains are not significant and reverse
-inside volatility spikes.
+inside volatility spikes. Zero-shot Chronos-Bolt is not significantly better than persistence on MAE
+and is worse than gradient boosting on QLIKE ($p=0.017$).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -141,7 +142,7 @@ origins, the same development state counts, and a persistence (M0) holdout MAE o
 and 7.93~pp on daily origins. Grid search selected depth~2, learning rate 0.01 and 300 trees (mean validation
 MAE 6.81~pp; the 27 settings range from 6.81 to 7.89). Mean validation MAE across the five development folds is
 7.53 for M0, 6.60 for M1, 6.91 for M2 and 6.81 for M3 and M4. The whole study (27 settings $\times$ 5 folds plus
-sensitivity runs) takes about two minutes on a laptop CPU.
+sensitivity runs) takes about two minutes on a laptop CPU, and M5 needs no training and also runs on a CPU.
 
 \input{generated/tab_metrics.tex}
 
@@ -168,11 +169,16 @@ On QLIKE the gains are smaller and noisier: M1 vs.\ M0 is significant ($p=0.031$
 S\&P~500 inputs illustrate why QLIKE is worth reporting: they lower MAE (M3 vs.\ M2, $-0.08$~pp) but raise
 QLIKE ($+0.012$), so the two losses rank M2 and M3 differently, as Patton warns can happen~\cite{patton2011}.
 The linear model is as accurate as gradient boosting, in line with~\cite{branco2024}.
+The zero-shot foundation model M5 sits between persistence and the trained models on MAE (7.37~pp; vs.\ M0
+$p=0.27$) and is the worst model on QLIKE (0.589). M3 beats it on QLIKE ($p=0.017$; daily $p=0.008$) and on
+daily MAE ($p=0.047$). M5 forecasts are on average 1.3~pp below the realized target, and a median forecast of a
+right-skewed quantity tends to under-predict, which QLIKE penalizes. This matches recent evidence that
+zero-shot foundation models do not beat simple volatility benchmarks without fine-tuning~\cite{goel2025,brini2026}.
 
 \begin{figure*}[t]
 \centerline{\includegraphics[width=\textwidth]{fig2_holdout_forecasts.pdf}}
 \caption{Holdout realized five-day Nasdaq-100 volatility (plotted at the forecast origin) with the persistence,
-gradient-boosting-with-state forecasts. Shading marks origins assigned to the higher-volatility S\&P~500 state.
+gradient-boosting-with-state and Chronos-Bolt forecasts. Shading marks origins assigned to the higher-volatility S\&P~500 state.
 M4 coincides with M3.}
 \label{fig:ts}
 \end{figure*}
@@ -185,7 +191,8 @@ absolute error. The largest, from 2025-03-27 to 2025-04-17, contains the sample'
 (101\% at the 2025-04-02 origin). Fig.~\ref{fig:cum} shows that about two thirds of M3's cumulative MAE
 advantage over persistence (406 of 639 pp-days) accrues between late March and mid-May 2025, mostly after the
 spike, when trailing 20-day volatility stays high while M3 reverts faster. Inside episodes, M3 has lower MAE
-than persistence (22.8 vs.\ 27.0~pp) but \emph{higher} QLIKE (2.18 vs.\ 2.03): all models under-predict the
+than persistence (22.8 vs.\ 27.0~pp) but \emph{higher} QLIKE (2.18 vs.\ 2.03), and M5 is no better than
+persistence on either loss (27.2~pp, 2.35): all models under-predict the
 onset of a spike, and QLIKE punishes under-prediction. Conversely, much of M3's QLIKE advantage arises in calm
 periods (e.g., early October 2025), where persistence forecasts fell to about 8\% before realized volatility
 jumped to about 30\%, while the boosted forecast did not drop below 12\%.
@@ -209,7 +216,9 @@ it becomes slightly worse (MAE $+0.12$~pp, $p=0.054$). The information the label
 volatility is 34.1\% in the higher-volatility state vs.\ 16.7\% in the lower one), but trees already extract
 it from the continuous inputs. Learned models in general lower MAE by about 19\% relative to persistence
 (8.02 to 6.50~pp, $p=0.012$), with gains concentrated in high-volatility states and in the weeks after the
-April 2025 spike, but their QLIKE gains are weaker and reverse inside spikes, which they under-predict.
+April 2025 spike, but their QLIKE gains are weaker and reverse inside spikes, which they under-predict. The zero-shot Chronos-Bolt benchmark, the project's Hugging Face
+component, improves on persistence only modestly in MAE (7.37 vs.\ 8.02~pp, not significant) and is
+significantly worse than the trained booster on QLIKE, so index-specific training still matters at this horizon.
 
 \textbf{Limitations.} The ten-year FRED window contains few high-volatility episodes, so the 97 disjoint
 holdout targets give limited power. Close-to-close returns are a noisy volatility proxy compared with

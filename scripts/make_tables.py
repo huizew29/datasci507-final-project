@@ -17,6 +17,8 @@ NAMES = {"M0": "M0 Persistence", "M1": "M1 Linear", "M2": "M2 GB, NDX", "M3": "M
 
 
 def signed(v: float, nd: int) -> str:
+    if abs(v) < 0.5 * 10**-nd:
+        return f"{0:.{nd}f}"
     return f"{v:+.{nd}f}".replace("-", "$-$")
 
 

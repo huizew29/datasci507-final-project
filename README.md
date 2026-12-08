@@ -90,3 +90,19 @@ checked against the publisher or an indexing record.
 * Nasdaq, Inc., NASDAQ-100 [NASDAQ100], FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/NASDAQ100
 * S&P Dow Jones Indices LLC, S&P 500 [SP500], FRED. https://fred.stlouisfed.org/series/SP500
 * Amazon, `amazon/chronos-bolt-mini`, Hugging Face (Apache-2.0). https://huggingface.co/amazon/chronos-bolt-mini
+
+## Headline results (holdout, 97 disjoint origins)
+
+| Model | MAE (pp) | RMSE (pp) | QLIKE |
+|---|---|---|---|
+| M0 Persistence | 8.02 | 11.93 | 0.552 |
+| M1 Linear | 6.66 | 9.23 | 0.428 |
+| M2 GB, Nasdaq-100 | 6.58 | 9.07 | 0.406 |
+| M3 GB, + S&P 500 | 6.50 | 8.99 | 0.418 |
+| M4 GB, + state | 6.50 | 8.99 | 0.418 |
+| M5 Chronos-Bolt (zero-shot) | 7.37 | 10.63 | 0.589 |
+
+The tuned booster never splits on the state label, so M4 = M3 on every holdout
+origin. Learned models beat persistence on MAE (M3: -19%, DM p = 0.012) but not
+significantly on QLIKE; Chronos-Bolt is worse than M3 on QLIKE (p = 0.017).
+Full tables: `results/`, discussion: `report/main.pdf`.

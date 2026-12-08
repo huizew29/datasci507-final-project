@@ -44,8 +44,8 @@ from volregime.features import HORIZON, build_dataset, chronological_split, ever
 from volregime.models import cv_scores, fit_predict, tune_gbr  # noqa: E402
 from volregime.states import MarketState  # noqa: E402
 
-PAIRS = [("M3", "M4"), ("M2", "M3"), ("M1", "M3"), ("M0", "M1"), ("M0", "M3"), ("M0", "M4")]
-PAIRS_M5 = [("M0", "M5"), ("M5", "M3"), ("M5", "M4")]
+PAIRS = [("M3", "M4"), ("M2", "M3"), ("M1", "M3"), ("M0", "M1"), ("M0", "M3")]
+PAIRS_M5 = [("M0", "M5"), ("M5", "M3")]
 
 
 def main(data_dir: str, out: str) -> None:
