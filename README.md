@@ -1,0 +1,92 @@
+# Does a Market-State Label Improve Nasdaq-100 Volatility Forecasts?
+
+DATASCI 507 final project (University of Michigan), Huize Wang.
+
+The project asks whether a K-means market-state label built from S&P 500
+conditions lowers out-of-sample errors of five-trading-day Nasdaq-100
+realized-volatility forecasts. The test adds the label to one gradient-boosting
+specification (M4) while holding the algorithm, the tuned settings and the
+continuous inputs fixed (M3). A zero-shot Chronos-Bolt model from the Hugging
+Face Hub (M5) is the pretrained benchmark.
+
+The report is in [`report/main.pdf`](report/main.pdf) (IEEE conference format).
+
+## Study design
+
+| Item | Choice |
+|---|---|
+| Data | FRED daily closes, `NASDAQ100` and `SP500`, paired on common dates 2016-11-25 to 2026-11-19 (2,510 closes) |
+| Target | annualized RMS of the next five Nasdaq-100 daily log returns, `100*sqrt(252/5*sum r^2)` |
+| Origins | 2,445 = development 1,956 (2017-02-23 to 2024-11-29), gap 5, holdout 484 (2024-12-09 to 2026-11-12) |
+| Validation | five expanding-window folds with a five-session gap (`TimeSeriesSplit(gap=5)`); every fold and the holdout boundary are checked so the last training label ends before the first test origin |
+| States | K=2 K-means on standardized S&P 500 trailing 5/20-day volatility, 20-day return and 20-day drawdown, fitted on training origins only and ordered by mean 20-day volatility |
+| Primary metrics | MAE and QLIKE (co-primary) on the 97 holdout origins with disjoint targets (every fifth origin), Diebold-Mariano tests with the Harvey-Leybourne-Newbold correction |
+| Secondary | RMSE, all 484 daily origins (DM with lag 4), errors by state, other sampling offsets, a three-state run, high-volatility episodes |
+
+| Model | Inputs |
+|---|---|
+| M0 Persistence | trailing 20-day Nasdaq-100 volatility |
+| M1 Linear regression | Nasdaq-100 + S&P 500 features |
+| M2 Gradient boosting | Nasdaq-100 features (trailing 5/20/60-day vol, 5/20-day return, 20-day drawdown) |
+| M3 Gradient boosting | M2 inputs + S&P 500 features |
+| M4 Gradient boosting | M3 inputs + K-means S&P 500 state |
+| M5 Chronos-Bolt mini (zero-shot) | latest 252 values of trailing 5-day Nasdaq-100 volatility, median 5 steps ahead |
+
+Gradient-boosting depth, learning rate and number of trees are tuned once on
+M3's mean validation MAE and reused for M2-M4.
+
+## Repository layout
+
+```
+src/volregime/
+  data.py          read FRED csv files, drop blank closes, join on common dates
+  features.py      predictors, five-day target, chronological split, leakage check
+  states.py        K-means market states (fit on training rows only)
+  models.py        M0-M4, expanding-window folds, grid search
+  evaluation.py    MAE/RMSE/QLIKE, Diebold-Mariano test, episode detection
+scripts/
+  download_data.py fetch NASDAQ100.csv and SP500.csv from FRED into data/
+  run_experiments.py   the full study; writes csv/json files to results/
+  run_chronos.py   M5 forecasts with amazon/chronos-bolt-mini (Hugging Face)
+  make_figures.py  figures in results/figures/
+tests/             pytest checks on synthetic data (alignment, target, leakage)
+results/           outputs of the run reported in the paper
+report/            LaTeX source (IEEEtran) and PDF
+```
+
+## Reproducing the results
+
+Python 3.11 or newer. Everything runs on a laptop CPU.
+
+```bash
+pip install -r requirements.txt
+python scripts/download_data.py          # or put the two FRED csv files in data/
+python -m pytest -q                      # checks on synthetic data
+pip install -r requirements-chronos.txt  # torch + chronos-forecasting
+python scripts/run_chronos.py            # M5, ~1-3 min, downloads ~85 MB of weights
+python scripts/run_experiments.py        # M0-M4, tuning, tests (~2 min)
+python scripts/make_figures.py
+```
+
+`run_experiments.py` merges `results/m5_chronos_holdout.csv` when it exists, so
+run `run_chronos.py` first if you want M5 in the tables.
+
+**Data note.** FRED serves only the most recent ten years of daily S&P 500
+values, and the index series are copyrighted, so the raw files are not
+committed. The code trims both files to 2016-11-25 .. 2026-11-19. A file
+downloaded much later than November 2026 will start after 2016-11-25; in that
+case set `SAMPLE_START`/`SAMPLE_END` in `src/volregime/data.py` and the holdout
+start in `features.chronological_split` to a window your files cover.
+
+## Use of generative AI
+
+GenAI tools (Claude) were used to draft and debug code, propose tests, edit
+the report and search for literature. All code was read and run, every
+reported number is produced by the scripts above, and every reference was
+checked against the publisher or an indexing record.
+
+## Data sources
+
+* Nasdaq, Inc., NASDAQ-100 [NASDAQ100], FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/NASDAQ100
+* S&P Dow Jones Indices LLC, S&P 500 [SP500], FRED. https://fred.stlouisfed.org/series/SP500
+* Amazon, `amazon/chronos-bolt-mini`, Hugging Face (Apache-2.0). https://huggingface.co/amazon/chronos-bolt-mini

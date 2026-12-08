@@ -1,0 +1,10 @@
+data/*.csv
+__pycache__/
+.pytest_cache/
+*.pyc
+report/*.aux
+report/*.log
+report/*.bbl
+report/*.blg
+report/*.out
+.DS_Store

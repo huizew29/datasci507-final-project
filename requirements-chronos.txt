@@ -1,0 +1,4 @@
+# Extra dependencies for M5 (Chronos-Bolt from the Hugging Face Hub).
+-r requirements.txt
+chronos-forecasting==3.0.0
+torch>=2.7,<3
