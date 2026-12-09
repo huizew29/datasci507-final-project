@@ -9,7 +9,7 @@ specification (M4) while holding the algorithm, the tuned settings and the
 continuous inputs fixed (M3). A zero-shot Chronos-Bolt model from the Hugging
 Face Hub (M5) is the pretrained benchmark.
 
-The report is in [`report/main.pdf`](report/main.pdf) (IEEE conference format).
+The report is in [`report/DATASCI507_final_report.pdf`](report/DATASCI507_final_report.pdf) (IEEE conference format; LaTeX source `report/main.tex`).
 
 ## Study design
 
@@ -70,7 +70,7 @@ python scripts/run_experiments.py        # M0-M4, tuning, tests (~2 min)
 python scripts/make_figures.py
 python scripts/make_tables.py
 python scripts/case_studies.py           # optional: run_chronos.py --all first to add M5 to 2020/2022
-cd report && pdflatex main.tex && pdflatex main.tex
+cd report && pdflatex -jobname=DATASCI507_final_report main.tex && pdflatex -jobname=DATASCI507_final_report main.tex
 ```
 
 `run_experiments.py` merges `results/m5_chronos_holdout.csv` when it exists, so
@@ -110,4 +110,4 @@ checked against the publisher or an indexing record.
 The tuned booster never splits on the state label, so M4 = M3 on every holdout
 origin. Learned models beat persistence on MAE (M3: -19%, DM p = 0.012) but not
 significantly on QLIKE; Chronos-Bolt is worse than M3 on QLIKE (p = 0.017).
-Full tables: `results/`, discussion: `report/main.pdf`.
+Full tables: `results/`, discussion: `report/DATASCI507_final_report.pdf`.
