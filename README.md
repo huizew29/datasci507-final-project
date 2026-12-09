@@ -1,4 +1,4 @@
-# Does a Market-State Label Improve Nasdaq-100 Volatility Forecasts?
+# Do S&P 500 Market-State Labels Improve Five-Day Nasdaq-100 Volatility Forecasts?
 
 DATASCI 507 final project (University of Michigan), Huize Wang.
 
