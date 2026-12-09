@@ -12,8 +12,7 @@
 
 \begin{document}
 
-\title{Does Market-State Information Improve\\ Nasdaq-100 Volatility Forecasts?\\
-A K-Means and Gradient-Boosting Study}
+\title{Do S\&P~500 Market-State Labels Improve\\ Five-Day Nasdaq-100 Volatility Forecasts?}
 
 \author{\IEEEauthorblockN{Huize Wang}
 \IEEEauthorblockA{\textit{DATASCI 507: Data Science Analytics using Python} \\
@@ -25,17 +24,17 @@ Ann Arbor, MI, USA}
 
 \begin{abstract}
 Five-day volatility forecasts drive risk limits and position sizing. This project tests whether a K-means
-market-state label built from S\&P~500 conditions improves five-trading-day Nasdaq-100 realized-volatility
-forecasts from gradient boosting, holding the algorithm, its tuned settings and the continuous inputs fixed.
-Using ten years of FRED daily closes (2,445 forecast origins), expanding-window validation with a five-session
-leakage gap, and a 484-origin holdout, six models are compared: persistence, linear regression, three gradient-boosting
-variants and the zero-shot Chronos-Bolt foundation model from Hugging Face. MAE and QLIKE are co-primary losses, with
-Diebold--Mariano tests. The state label changes nothing: the tuned model never splits on it, so its holdout
-forecasts are identical to the model without it, and a more flexible model that uses it is slightly worse
-(MAE $+0.12$ percentage points (pp), $p=0.054$). Learned models lower MAE relative to persistence by 19\% (8.02 to
-6.50~pp, $p=0.012$), mainly in high-volatility states, but their QLIKE gains are not significant and reverse
-inside volatility spikes. Zero-shot Chronos-Bolt is not significantly better than persistence on MAE
-and is worse than gradient boosting on QLIKE ($p=0.017$).
+high/low-volatility state label adds predictive value to five-trading-day Nasdaq-100 realized-volatility
+forecasts when a gradient-boosting model already uses the continuous S\&P~500 features from which the label is
+built. Using ten years of FRED daily closes (2,445 forecast origins), expanding-window validation with a
+five-session leakage gap and a 484-origin holdout, six models are compared: persistence, linear regression,
+three gradient-boosting variants and the zero-shot Chronos-Bolt foundation model from Hugging Face, with MAE and
+QLIKE as co-primary losses and Diebold--Mariano tests. On all 484 holdout dates, adding the label did not change
+the forecasts: the tuned model never splits on it (0 of 884 splits). Gradient boosting lowers MAE relative to
+persistence by 19\% (8.02 to 6.50 percentage points (pp), $p=0.012$), with weaker evidence on QLIKE; in
+high-volatility episodes the two losses disagree, as MAE improves (27.0 to 22.8~pp) while QLIKE worsens (2.03 to
+2.18) because spikes are under-predicted. Zero-shot Chronos-Bolt is not significantly better than persistence.
+These conclusions are specific to this feature set, model class and sample.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -47,7 +46,7 @@ Volatility forecasts set Value-at-Risk limits, scale position sizes and enter op
 improvement in forecast accuracy has direct value for risk management. Technology-heavy indices such as the
 Nasdaq-100 are especially exposed to abrupt shifts in market conditions. A natural idea is to tell a
 forecasting model which \emph{market state} it is operating in, for example a calm or a stressed state of the
-broad U.S. equity market. This project asks a narrow, testable question: \emph{does a K-means market-state
+broad U.S. equity market. This project tests a narrow hypothesis from its proposal: \emph{does a K-means market-state
 label built from S\&P~500 conditions lower out-of-sample errors of five-trading-day Nasdaq-100 realized
 volatility forecasts, once the continuous S\&P~500 information it is built from is already in the model?}
 
@@ -241,8 +240,8 @@ assigned by the K-means model of the corresponding fold.}
 
 \section{Conclusion}
 This project built a leakage-checked Python pipeline that forecasts five-day Nasdaq-100 realized volatility
-with a ladder of six models and tested whether a K-means S\&P~500 market-state label improves gradient-boosting
-forecasts. The answer is no: once the continuous S\&P~500 inputs are in the model, the tuned booster never uses the
+with a ladder of six models and tested whether a K-means S\&P~500 market-state label adds predictive value beyond
+the continuous S\&P~500 features it is built from. For this feature set, model and sample it does not: the tuned booster never uses the
 label, M4 and M3 forecasts are identical on all 484 holdout origins, and a more flexible booster that does use
 it becomes slightly worse (MAE $+0.12$~pp, $p=0.054$). The information the label summarizes is real (forward
 volatility is 34.1\% in the higher-volatility state vs.\ 16.7\% in the lower one), but trees already extract
@@ -277,14 +276,14 @@ or a QLIKE-based training loss that penalizes under-prediction are natural next 
 \bibitem{ansari2024} A. F. Ansari \textit{et al.}, ``Chronos: Learning the language of time series,'' \textit{Trans. Machine Learning Research}, 2024. [Online]. Available: https://arxiv.org/abs/2403.07815
 \bibitem{goel2025} A. Goel, P. Pasricha, M. Magris, and J. Kanniainen, ``Foundation time-series AI model for realized volatility forecasting,'' arXiv:2505.11163, May 2025.
 \bibitem{brini2026} A. Brini, ``Forecasting realized volatility with time series foundation models: A comparison with econometric benchmarks,'' arXiv:2607.05291, Jul. 2026.
-\bibitem{bergmeir2018} C. Bergmeir, R. J. Hyndman, and B. Koo, ``A note on the validity of cross-validation for evaluating autoregressive time series prediction,'' \textit{Comput. Statist. Data Anal.}, vol. 120, pp. 70--83, 2018, doi: 10.1016/j.csda.2017.11.003.
 \bibitem{patton2011} A. J. Patton, ``Volatility forecast comparison using imperfect volatility proxies,'' \textit{J. Econometrics}, vol. 160, no. 1, pp. 246--256, Jan. 2011, doi: 10.1016/j.jeconom.2010.03.034.
+\bibitem{pedregosa2011} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
 \bibitem{diebold1995} F. X. Diebold and R. S. Mariano, ``Comparing predictive accuracy,'' \textit{J. Business \& Economic Statistics}, vol. 13, no. 3, pp. 253--263, Jul. 1995, doi: 10.1080/07350015.1995.10524599.
 \bibitem{hln1997} D. Harvey, S. Leybourne, and P. Newbold, ``Testing the equality of prediction mean squared errors,'' \textit{Int. J. Forecasting}, vol. 13, no. 2, pp. 281--291, 1997.
-\bibitem{pedregosa2011} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
 \bibitem{fredndx} Nasdaq, Inc., ``NASDAQ-100 [NASDAQ100],'' FRED, Federal Reserve Bank of St. Louis. [Online]. Available: https://fred.stlouisfed.org/series/NASDAQ100
 \bibitem{fredspx} S\&P Dow Jones Indices LLC, ``S\&P 500 [SP500],'' FRED, Federal Reserve Bank of St. Louis. [Online]. Available: https://fred.stlouisfed.org/series/SP500
 \bibitem{hfbolt} Amazon, ``amazon/chronos-bolt-mini,'' Hugging Face. [Online]. Available: https://huggingface.co/amazon/chronos-bolt-mini
+\bibitem{bergmeir2018} C. Bergmeir, R. J. Hyndman, and B. Koo, ``A note on the validity of cross-validation for evaluating autoregressive time series prediction,'' \textit{Comput. Statist. Data Anal.}, vol. 120, pp. 70--83, 2018, doi: 10.1016/j.csda.2017.11.003.
 \end{thebibliography}
 
 \end{document}

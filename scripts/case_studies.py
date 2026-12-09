@@ -120,7 +120,7 @@ def main(data_dir: str, results: str) -> None:
         "\\caption{Case studies: MAE (pp) / QLIKE over each window. 2020 and 2022 use out-of-fold "
         "development forecasts; 2025 uses holdout forecasts. Hi.\\ = share of origins in the "
         "higher-volatility state.}",
-        "\\label{tab:cases}", "\\setlength{\\tabcolsep}{2.5pt}",
+        "\\label{tab:cases}", "\\setlength{\\tabcolsep}{1.6pt}",
         "\\begin{tabular}{l r r " + " ".join(["c"] * len(models)) + "}", "\\hline",
         "Window & $n$ & Hi. & " + " & ".join(models) + "\\\\", "\\hline",
     ]
