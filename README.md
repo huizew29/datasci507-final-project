@@ -58,7 +58,8 @@ report/            LaTeX source (IEEEtran) and PDF
 
 ## Reproducing the results
 
-Python 3.11 or newer. Everything runs on a laptop CPU.
+Python 3.12 or newer (tested with 3.13; the pinned NumPy and SciPy versions
+have no Python 3.11 wheels). Everything runs on a laptop CPU.
 
 ```bash
 pip install -r requirements.txt
@@ -78,10 +79,29 @@ run `run_chronos.py` first if you want M5 in the tables.
 
 **Data note.** FRED serves only the most recent ten years of daily S&P 500
 values, and the index series are copyrighted, so the raw files are not
-committed. The code trims both files to 2016-11-25 .. 2026-11-19. A file
-downloaded much later than November 2026 will start after 2016-11-25; in that
-case set `SAMPLE_START`/`SAMPLE_END` in `src/volregime/data.py` and the holdout
-start in `features.chronological_split` to a window your files cover.
+committed. The files used for the report were downloaded on 2026-11-23, and the
+code trims both to 2016-11-25 .. 2026-11-19. FRED's ten-year window rolls
+forward every day, so an S&P 500 file downloaded later no longer contains the
+first sessions of that sample. The scripts still run on such a file: the
+holdout (2024-12-09 to 2026-11-12) is unchanged, but the development set is
+shorter at its start, so the numbers can differ from the reported ones. The
+outputs of the reported run are kept in `results/`. Only if your files do not
+cover the holdout do you need to change `SAMPLE_START`/`SAMPLE_END` in
+`src/volregime/data.py` and the holdout start in
+`features.chronological_split`.
+
+**Figures.** The files in `results/figures/` are numbered in the order the
+scripts make them, which is not the numbering in the report:
+
+| Report | File |
+|---|---|
+| Fig. 1 | `fig1_states` |
+| Fig. 2 | `fig2_holdout_forecasts` |
+| Fig. 3 | `fig4_cumulative_gain` |
+| Fig. 4 | `fig5_case_studies` |
+
+`fig3_metrics` (a bar chart of holdout MAE and QLIKE by model) shows the same
+numbers as Table I and is not in the report.
 
 ## Use of generative AI
 
